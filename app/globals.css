@@ -1,0 +1,651 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* White / Light Theme Palette (Default) */
+  --color-primary: #0284c7;
+  --color-primary-dark: #0369a1;
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-surface-hover: #f1f5f9;
+  --color-text-main: #0f172a;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+}
+
+.dark {
+  /* Dark Theme Palette */
+  --color-primary: #00e5ff;
+  --color-primary-dark: #00b8cc;
+  --color-background: #050505;
+  --color-surface: #121212;
+  --color-surface-hover: #1e1e1e;
+  --color-text-main: #f3f4f6;
+  --color-text-muted: #9ca3af;
+  --color-border: rgba(255, 255, 255, 0.08);
+
+  --background: #050505;
+  --foreground: #f3f4f6;
+}
+
+@theme {
+  --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-text-main: var(--color-text-main);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+html {
+  scroll-padding-top: 7rem;
+}
+
+.brand-logo-responsive {
+  width: var(--brand-logo-mobile-size);
+  height: var(--brand-logo-mobile-size);
+}
+
+@media (min-width: 640px) {
+  .brand-logo-responsive {
+    width: var(--brand-logo-size);
+    height: var(--brand-logo-size);
+  }
+}
+
+/* Ensure all buttons across the entire app show pointer cursor */
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #333;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Glassmorphism utility for White Theme (Default) */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+}
+
+.glow-text {
+  text-shadow: 0 0 20px rgba(2, 132, 199, 0.35);
+}
+
+.glow-border {
+  box-shadow: 0 0 20px rgba(2, 132, 199, 0.15);
+}
+
+/* Glassmorphism for Dark Theme */
+.dark .glass {
+  background: rgba(18, 18, 18, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Glassmorphism navbar
+
+   The material is built from five independent layers, each doing one job:
+
+     1. `background-color`  translucent tint that lets the page show through
+     2. `background-image`   an aurora sheen plus a static grain tile
+     3. `backdrop-filter`    blurs + saturates the page scrolling underneath;
+                             this is what produces the refraction
+     4. `box-shadow`         inset specular edge on top, inset lit edge on the
+                             bottom, cast shadow underneath
+     5. `border`             the 1px rim that separates glass from the page
+
+   The grain matters as much as the blur: without it a translucent bar reads as
+   a flat wash, with it the surface scatters light the way glass does.
+
+   Sheen and grain are declared on a shared selector so the fixed bar and the
+   floating mobile dropdown stay the same material, and they are identical in
+   every state. Scrolling therefore only cross-fades `background-color`,
+   `backdrop-filter` and `box-shadow` — the same list the transition in
+   Navbar.tsx declares. No layer is swapped mid-animation, which is what used to
+   make the bar pop as it turned glassy.
+--------------------------------------------------------------------------- */
+
+:root {
+  --nav-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  --nav-sheen: linear-gradient(115deg,
+      rgba(2, 132, 199, 0.18) 0%,
+      rgba(56, 189, 248, 0.12) 30%,
+      rgba(255, 255, 255, 0) 55%,
+      rgba(99, 102, 241, 0.12) 100%);
+}
+
+.dark {
+  --nav-sheen: linear-gradient(115deg,
+      rgba(0, 229, 255, 0.16) 0%,
+      rgba(56, 189, 248, 0.1) 30%,
+      rgba(0, 0, 0, 0) 55%,
+      rgba(14, 165, 233, 0.14) 100%);
+}
+
+/* Shared surface layers. `soft-light` keeps the grain from muddying the tint —
+   it only modulates brightness, so the bar stays the colour of the palette. */
+.navbar-shell,
+.navbar-glass {
+  background-image: var(--nav-grain), var(--nav-sheen);
+  background-size: 180px 180px, 150% 150%;
+  background-position: 0 0, 50% 0;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: soft-light, normal;
+}
+
+/* Floating glass surfaces: the mobile dropdown, and anything else that borrows
+   the navbar material without being the bar itself. */
+.navbar-glass {
+  background-color: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 38px -14px rgba(2, 132, 199, 0.4);
+}
+
+.dark .navbar-glass {
+  background-color: rgba(7, 11, 19, 0.66);
+  backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 44px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* The mobile menu hangs off the bar, which already paints the seam with its own
+   bottom rim. Zeroed here rather than with a `border-t-0` utility: these rules
+   are unlayered, and unlayered declarations beat Tailwind's layered utilities,
+   so the utility would lose to the `border` shorthand above. */
+.navbar-glass.navbar-sheet {
+  border-top-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 18px 40px -14px rgba(2, 132, 199, 0.45);
+}
+
+.dark .navbar-glass.navbar-sheet {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 46px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* Full-bleed fixed header.
+   `.glass` is a shared utility that also styles a card and a pill, so its
+   blanket `border: 1px solid` stays as-is. On a bar pinned to `top-0
+   left-0 right-0` it is wrong twice over: it draws hairlines along the top and
+   both viewport edges where nothing should be, and its bottom edge renders on
+   top of the box-shadow, so the two together read as a double line that
+   appears and vanishes as the bar animates.
+
+   Declared after every `.glass` variant so it wins the cascade, and always at
+   1px so only the *colour* animates on scroll. Keeping the width constant is
+   what stops the edge popping in and out; animating `border-color` alone is a
+   paint-only change. */
+.navbar-shell {
+  border: 1px solid transparent;
+  border-radius: 1.35rem;
+}
+
+/* At rest the bar is only lightly veiled: content behind it stays legible
+   through the top of the page. */
+.navbar-shell.navbar-top {
+  background-color: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 26px -16px rgba(2, 132, 199, 0.35);
+}
+
+.dark .navbar-shell.navbar-top {
+  background-color: rgba(9, 13, 22, 0.5);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 8px 26px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* Scrolled: denser tint, deeper blur, brighter specular edge. */
+.navbar-shell.navbar-glass {
+  border-color: rgba(255, 255, 255, 0.76);
+  background-color: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 14px 38px -16px rgba(2, 132, 199, 0.45),
+    0 2px 10px -6px rgba(15, 23, 42, 0.25);
+}
+
+.dark .navbar-shell.navbar-glass {
+  border-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(7, 11, 19, 0.64);
+  backdrop-filter: blur(28px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 44px -16px rgba(0, 0, 0, 0.8);
+}
+
+/* Without backdrop-filter there is no frosting, so the tint has to carry the
+   contrast on its own or the logo and links sit on raw page content. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar-shell.navbar-top,
+  .navbar-shell.navbar-glass,
+  .navbar-glass,
+  .nav-pill {
+    background-color: var(--color-background);
+  }
+}
+
+/* Inner pill holding the nav links: a second, thinner sheet of the same glass,
+   floated a couple of pixels inside the bar. */
+.nav-pill {
+  background-color: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 6px 18px -10px rgba(15, 23, 42, 0.4);
+}
+
+.dark .nav-pill {
+  background-color: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+.dark .glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.dark .glow-text {
+  text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+}
+
+.dark .glow-border {
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+}
+
+/* Marquee animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+
+/* 4-Sided Rotating Border Beam Animation ("site diye ghurbe") */
+@keyframes border-beam {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-border-beam {
+  animation: border-beam 7s linear infinite;
+  will-change: transform;
+}
+
+.animate-border-beam-fast {
+  animation: border-beam 4s linear infinite;
+  will-change: transform;
+}
+
+/* A travelling blue-cyan highlight gives the technology marquee a quiet edge glow. */
+.marquee-glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent, rgba(2, 132, 199, 0.16), transparent);
+}
+
+.marquee-glow::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20%;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(2, 132, 199, 0.7), rgba(0, 229, 255, 0.95), transparent);
+  box-shadow: 0 0 12px 2px rgba(2, 132, 199, 0.3);
+  animation: marquee-glow 6s linear infinite;
+  will-change: transform;
+}
+
+.dark .marquee-glow {
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.14), transparent);
+}
+
+.dark .marquee-glow::after {
+  background: linear-gradient(90deg, transparent, rgba(2, 132, 199, 0.75), rgba(0, 229, 255, 1), transparent);
+  box-shadow: 0 0 15px 3px rgba(0, 229, 255, 0.38);
+}
+
+@keyframes marquee-glow {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(400%);
+  }
+}
+/* Blueprint grid used by the hero; the mask lets it dissolve into the next section. */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.075) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+}
+
+.dark .hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.09) 1px, transparent 1px);
+}
+
+.hero-grid-cell {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(2, 132, 199, 0.06);
+  background: rgba(2, 132, 199, 0.025);
+}
+
+.dark .hero-grid-cell {
+  border-color: rgba(0, 229, 255, 0.08);
+  background: rgba(0, 229, 255, 0.025);
+}
+
+.hero-grid-mark {
+  width: 12px;
+  height: 12px;
+  color: rgba(2, 132, 199, 0.18);
+}
+
+.hero-grid-mark::before,
+.hero-grid-mark::after {
+  position: absolute;
+  content: "";
+  background: currentColor;
+}
+
+.hero-grid-mark::before {
+  top: 5.5px;
+  left: 0;
+  width: 12px;
+  height: 1px;
+}
+
+.hero-grid-mark::after {
+  top: 0;
+  left: 5.5px;
+  width: 1px;
+  height: 12px;
+}
+
+.dark .hero-grid-mark {
+  color: rgba(0, 229, 255, 0.2);
+}
+/* A 3D flip on every shared brand mark, repeating every four seconds. */
+@keyframes brand-logo-flip {
+  0% { transform: perspective(700px) rotateY(0deg); }
+  24%, 100% { transform: perspective(700px) rotateY(360deg); }
+  6% { transform: perspective(700px) rotateY(90deg); }
+  12% { transform: perspective(700px) rotateY(180deg); }
+  18% { transform: perspective(700px) rotateY(270deg); }
+}
+
+.brand-logo-loop {
+  animation: brand-logo-flip 4s ease-in-out 4s infinite;
+}
+/* Hardware-accelerated orbit rotations (GPU compositor) */
+@keyframes spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Below-the-fold rendering deferral.
+
+   `content-visibility: auto` lets the browser skip layout, paint and
+   compositing for these tall sections until they approach the viewport,
+   which is the bulk of the work in a page this long. The intrinsic-size
+   `auto` keyword lets the browser substitute a placeholder height while
+   off-screen and then remember each section's real size once rendered, so
+   the scrollbar stops jumping as sections fill in.
+
+   Remove `.defer-render` from a section to opt it out — it is deliberately a
+   single class so that can be done without touching this rule. */
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Hide the native scrollbar on horizontal snap carousels (expertise cards,
+   tech-stack category tabs). The tracks still scroll and snap; only the bar
+   is suppressed. Firefox uses `scrollbar-width`, WebKit needs the pseudo. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Wordmark letters bounce in sequence just after the shared logo flip. */
+@keyframes brand-wordmark-bounce {
+  0%, 13%, 100% { transform: translateY(0); }
+  5% { transform: translateY(-5px); }
+  9% { transform: translateY(1px); }
+}
+
+.brand-wordmark-letter {
+  display: inline-block;
+  animation: brand-wordmark-bounce 4s ease-in-out infinite;
+}
+
+/* Floating command-bar details. */
+.nav-pill { border-radius: 9999px; }
+.nav-link::after { position: absolute; right: 50%; bottom: 4px; left: 50%; height: 2px; content: ""; background: currentColor; border-radius: 9999px; opacity: 0; transform: translateX(-50%) scaleX(0.35); transition: opacity 200ms ease, transform 200ms ease; }
+.nav-link:hover::after, .nav-link.is-active::after { opacity: 1; transform: translateX(-50%) scaleX(1); }
+.nav-link.is-active { background: rgba(2, 132, 199, 0.1); }
+.dark .nav-link.is-active { background: rgba(0, 229, 255, 0.12); }
+.nav-contact-action { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.63rem 0.85rem; color: white; font-size: 0.75rem; font-weight: 700; line-height: 1; background: linear-gradient(135deg, var(--color-primary), #0369a1); border-radius: 0.8rem; box-shadow: 0 8px 18px -9px rgba(2, 132, 199, 0.8); transition: transform 180ms ease, box-shadow 180ms ease; }
+.nav-contact-action:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -9px rgba(2, 132, 199, 0.9); }
+.dark .nav-contact-action { color: #06202a; background: linear-gradient(135deg, #00e5ff, #38bdf8); }
+.nav-menu-trigger:hover, .nav-menu-trigger[aria-expanded="true"] { background: rgba(2, 132, 199, 0.12); }
+.dark .nav-menu-trigger:hover, .dark .nav-menu-trigger[aria-expanded="true"] { background: rgba(0, 229, 255, 0.12); }
+.navbar-sheet { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(40px) saturate(200%); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 1.25rem; box-shadow: 0 20px 50px -20px rgba(2, 132, 199, 0.5); }
+.dark .navbar-sheet { background-color: rgba(7, 11, 19, 0.95); border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9); }
+.nav-mobile-link.is-active { background: rgba(2, 132, 199, 0.1); }
+.dark .nav-mobile-link.is-active { background: rgba(0, 229, 255, 0.12); }
+
+/* Slow pulse animation for background glow effects */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 6s ease-in-out infinite;
+}
+
+/* Slow spin animation for conic gradient rings */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+/* Staggered entrance animation for cards */
+@keyframes card-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-entrance {
+  animation: card-entrance 0.8s ease-out forwards;
+}
+
+/* Mobile Performance Overrides to eliminate scroll lag */
+@media (max-width: 768px) {
+  /* Disable expensive SVG grain and gradient blend modes on mobile */
+  .navbar-shell,
+  .navbar-glass {
+    background-image: none !important;
+  }
+
+  /* Simplify blur and increase opacity for better GPU performance */
+  .navbar-shell.navbar-top {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  
+  .dark .navbar-shell.navbar-top {
+    background-color: rgba(9, 13, 22, 0.9) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  .navbar-shell.navbar-glass {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  
+  .dark .navbar-shell.navbar-glass {
+    background-color: rgba(7, 11, 19, 0.95) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  
+  .navbar-sheet {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  .dark .navbar-sheet {
+    background-color: rgba(7, 11, 19, 0.98) !important;
+  }
+}
