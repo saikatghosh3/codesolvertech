@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070c18" />
+      <stop offset="50%" stop-color="#0a1224" />
+      <stop offset="100%" stop-color="#050811" />
+    </linearGradient>
+
+    <!-- Border Gradient -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.8" />
+    </linearGradient>
+
+    <!-- Left Bracket Gradient -->
+    <linearGradient id="leftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#00b8cc" />
+    </linearGradient>
+
+    <!-- Slash Gradient -->
+    <linearGradient id="slashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+
+    <!-- Right Bracket Gradient -->
+    <linearGradient id="rightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+
+    <!-- Ambient Glow Filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="outerGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24" result="blur" />
+    </filter>
+  </defs>
+
+  <!-- Ambient Backdrop Glow -->
+  <circle cx="256" cy="256" r="180" fill="#00e5ff" opacity="0.15" filter="url(#outerGlow)" />
+  <circle cx="280" cy="240" r="160" fill="#a855f7" opacity="0.12" filter="url(#outerGlow)" />
+
+  <!-- Base Rounded Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="120" ry="120" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="12" />
+
+  <!-- Inner Soft Inset Highlight -->
+  <rect x="36" y="36" width="440" height="440" rx="108" ry="108" fill="none" stroke="white" stroke-opacity="0.06" stroke-width="3" />
+
+  <!-- Glowing Code Symbol ( < / > ) -->
+  <g filter="url(#glow)">
+    <!-- Left Bracket: < -->
+    <path 
+      d="M192 168 L108 256 L192 344" 
+      fill="none" 
+      stroke="url(#leftGrad)" 
+      stroke-width="38" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+    />
+
+    <!-- Forward Slash: / -->
+    <path 
+      d="M284 150 L228 362" 
+      fill="none" 
+      stroke="url(#slashGrad)" 
+      stroke-width="36" 
+      stroke-linecap="round" 
+    />
+
+    <!-- Right Bracket: > -->
+    <path 
+      d="M320 168 L404 256 L320 344" 
+      fill="none" 
+      stroke="url(#rightGrad)" 
+      stroke-width="38" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+    />
+  </g>
+
+  <!-- Neon Pulse Spark Dot (Top Right) -->
+  <circle cx="390" cy="120" r="14" fill="#00e5ff" filter="url(#glow)" />
+  <circle cx="390" cy="120" r="7" fill="#ffffff" />
+</svg>

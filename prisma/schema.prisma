@@ -1,0 +1,97 @@
+generator client {
+  provider       = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  shortDescription String?       @db.Text
+  description      String        @db.LongText
+  category         String        @db.VarChar(100)
+  projectType      String        @default("Client Project") @db.VarChar(100)
+  status           ProjectStatus @default(DRAFT)
+  featured         Boolean       @default(false)
+  liveUrl          String?       @db.VarChar(500)
+  githubUrl        String?       @db.VarChar(500)
+  clientName       String?       @db.VarChar(255)
+  duration         String?       @db.VarChar(100)
+  completionDate   DateTime?
+  technologies     Json?
+  keyFeatures      Json?
+  metrics          String?       @db.VarChar(255)
+  progress         Int?          @default(100)
+  stage            String?       @db.VarChar(255)
+
+  // Images (Cloudflare R2 object key in mainImageKey, public URL in mainImage)
+  mainImage        String  @db.VarChar(1000)
+  mainImageKey     String? @db.VarChar(500)
+  additionalImages Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([category])
+  @@index([featured])
+  @@index([createdAt])
+  @@map("projects")
+}
+
+/// Dashboard operator account. Passwords are stored as Argon2id hashes only.
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique @db.VarChar(255)
+  name                String?   @db.VarChar(255)
+  passwordHash        String    @db.VarChar(255)
+  role                UserRole  @default(ADMIN)
+  isActive            Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+/// Opaque refresh tokens, stored hashed. Rotated on every use; a token from the
+/// same family appearing twice signals theft and revokes the whole family.
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  familyId  String    @db.VarChar(64)
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?   @db.VarChar(500)
+  ip        String?   @db.VarChar(64)
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
